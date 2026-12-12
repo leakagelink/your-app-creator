@@ -134,6 +134,13 @@
       "when": 1793033286673,
       "tag": "0018_lock_direct_booking_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797059469520,
+      "tag": "0019_phone_otp_authentication",
+      "breakpoints": true
     }
   ]
 }

@@ -11,3 +11,5 @@
 
 - Keep merchant deposit destinations in singleton app settings, separate from worker payout methods; admin-only RPCs control them to prevent payment redirection.
 - Store merchant QR images in a private dedicated bucket and expose only the currently saved image to signed-in customers; worker payout QR access stays separate.
+- Keep Comnexa credentials and OTP hashing in server-only code; durable, service-only OTP records enforce expiry, single use and SMS abuse limits across stateless requests.
+- Mobile accounts use a deterministic internal email and user-chosen password after OTP verification; preserve existing email login and never link unverified profile phone numbers to existing accounts.

@@ -15,8 +15,11 @@ describe("mobile number login", () => {
   });
 
   it("gives the same account for every way of writing one number", () => {
-    const a = phoneLoginEmail(normalizeIndianMobile("+919876543210")!);
-    const b = phoneLoginEmail(normalizeIndianMobile("98765 43210")!);
+    const first = normalizeIndianMobile("+919876543210");
+    const second = normalizeIndianMobile("98765 43210");
+    if (!first || !second) throw new Error("Expected valid numbers");
+    const a = phoneLoginEmail(first);
+    const b = phoneLoginEmail(second);
     expect(a).toBe(b);
   });
 });

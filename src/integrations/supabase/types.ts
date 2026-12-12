@@ -237,6 +237,40 @@ export type Database = {
         }
         Relationships: []
       }
+      phone_otps: {
+        Row: {
+          attempts: number
+          code_hash: string
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          ip: string | null
+          mobile: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_hash: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          ip?: string | null
+          mobile: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          ip?: string | null
+          mobile?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           city: string | null
@@ -759,6 +793,7 @@ export type Database = {
       }
       calc_commission: { Args: { _amount: number }; Returns: number }
       cancel_own_booking: { Args: { _code: string }; Returns: undefined }
+      cancel_phone_otp: { Args: { _id: string }; Returns: undefined }
       create_booking: {
         Args: {
           _address: string
@@ -818,6 +853,7 @@ export type Database = {
       mark_payout_due_if_ready: { Args: { _code: string }; Returns: undefined }
       my_worker_balance: { Args: Record<PropertyKey, never>; Returns: number }
       pay_booking_from_wallet: { Args: { _code: string }; Returns: undefined }
+      phone_login_user_id: { Args: { _email: string }; Returns: string }
       rate_own_booking: {
         Args: { _code: string; _rating: number }
         Returns: undefined
@@ -838,6 +874,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      request_phone_otp: {
+        Args: { _code_hash: string; _ip: string; _mobile: string }
+        Returns: Json
       }
       request_worker_withdrawal: {
         Args: { _amount: number; _method_id: string }
@@ -898,6 +938,10 @@ export type Database = {
           _phone: string
         }
         Returns: undefined
+      }
+      verify_phone_otp: {
+        Args: { _code_hash: string; _consume: boolean; _mobile: string }
+        Returns: string
       }
       worker_available_balance: { Args: { _user: string }; Returns: number }
       worker_propose_bill: {

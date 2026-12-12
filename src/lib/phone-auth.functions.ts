@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { MIN_PASSWORD_LENGTH, normalizeIndianMobile, phoneLoginEmail } from "./phone-auth";
+import { findUserId, hashCode, randomCode, useOtp } from "./phone-auth.server";
 
 type SignupInput = {
   name: string;
@@ -13,54 +14,6 @@ export type PhoneAuthResult = { ok: true } | { ok: false; error: string };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const fail = (error: string): PhoneAuthResult => ({ ok: false, error });
-
-async function hashCode(mobile: string, code: string): Promise<string> {
-  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
-  if (!secret) throw new Error("Server secret missing");
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(`${mobile}:${code}`));
-  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function randomCode(): string {
-  const buf = new Uint32Array(1);
-  crypto.getRandomValues(buf);
-  return String((buf[0] ?? 0) % 1_000_000).padStart(6, "0");
-}
-
-/** Checks the typed code once and uses it up. Returns an error message, or null when it matches. */
-async function useOtp(mobile: string, code: string): Promise<string | null> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: status, error } = await supabaseAdmin.rpc("verify_phone_otp", {
-    _mobile: mobile,
-    _code_hash: await hashCode(mobile, code),
-    _consume: true,
-  });
-  if (error) {
-    console.error("verify_phone_otp failed", error.message);
-    return "Verify nahi ho paya — dobara koshish karein";
-  }
-  if (status === "ok") return null;
-  if (status === "wrong") return "OTP galat hai";
-  if (status === "locked") return "Bahut baar galat OTP — naya OTP mangayein";
-  return "OTP expire ho gaya — naya OTP mangayein";
-}
-
-async function findUserId(mobile: string): Promise<string | null> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.rpc("phone_login_user_id", {
-    _email: phoneLoginEmail(mobile),
-  });
-  if (error) throw new Error(error.message);
-  return (data as string | null) ?? null;
-}
 
 export const sendPhoneOtp = createServerFn({ method: "POST" })
   .inputValidator((input: { mobile: string }) => ({ mobile: str(input?.mobile, 20) }))
@@ -98,9 +51,10 @@ export const sendPhoneOtp = createServerFn({ method: "POST" })
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ mobile, otp: code, channel: "sms" }),
+        signal: AbortSignal.timeout(20_000),
       });
       sent = res.ok;
-      if (!sent) console.error("Comnexa OTP send failed", res.status, (await res.text()).slice(0, 200));
+      if (!sent) console.error("Comnexa OTP send failed", res.status);
     } catch (e) {
       console.error("Comnexa OTP send error", e instanceof Error ? e.message : e);
     }
@@ -117,7 +71,7 @@ export const signUpWithPhone = createServerFn({ method: "POST" })
     (input: { mobile: string; code: string; password: string; signup: Partial<SignupInput> }) => ({
       mobile: str(input?.mobile, 20),
       code: str(input?.code, 8).replace(/\D/g, ""),
-      password: typeof input?.password === "string" ? input.password.slice(0, 72) : "",
+      password: typeof input?.password === "string" ? input.password : "",
       signup: {
         name: str(input?.signup?.name, 80),
         city: str(input?.signup?.city, 80),
@@ -132,10 +86,17 @@ export const signUpWithPhone = createServerFn({ method: "POST" })
     if (!mobile) return fail("Sahi 10 ank ka mobile number likhein");
     if (!/^\d{6}$/.test(data.code)) return fail("6 ank ka OTP likhein");
     if (data.password.length < MIN_PASSWORD_LENGTH) return fail("Password kam se kam 6 akshar ka rakhein");
+    if (data.password.length > 72) return fail("Password 72 akshar se chhota rakhein");
     const s = data.signup;
     if (s.name.length < 2) return fail("Apna naam likhein");
     if (s.accountType === "worker" && (!s.serviceId || !s.city))
       return fail("Worker ke liye service aur sheher zaroori hai");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (s.accountType === "worker") {
+      const { data: service, error } = await supabaseAdmin.from("services").select("id").eq("id", s.serviceId).maybeSingle();
+      if (error || !service) return fail("Sahi service chunein");
+    }
 
     const otpError = await useOtp(mobile, data.code);
     if (otpError) return fail(otpError);
@@ -147,7 +108,6 @@ export const signUpWithPhone = createServerFn({ method: "POST" })
       return fail("Account nahi ban paya — dobara koshish karein");
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.auth.admin.createUser({
       email: phoneLoginEmail(mobile),
       password: data.password,
@@ -172,13 +132,14 @@ export const resetPhonePassword = createServerFn({ method: "POST" })
   .inputValidator((input: { mobile: string; code: string; password: string }) => ({
     mobile: str(input?.mobile, 20),
     code: str(input?.code, 8).replace(/\D/g, ""),
-    password: typeof input?.password === "string" ? input.password.slice(0, 72) : "",
+    password: typeof input?.password === "string" ? input.password : "",
   }))
   .handler(async ({ data }): Promise<PhoneAuthResult> => {
     const mobile = normalizeIndianMobile(data.mobile);
     if (!mobile) return fail("Sahi 10 ank ka mobile number likhein");
     if (!/^\d{6}$/.test(data.code)) return fail("6 ank ka OTP likhein");
     if (data.password.length < MIN_PASSWORD_LENGTH) return fail("Password kam se kam 6 akshar ka rakhein");
+    if (data.password.length > 72) return fail("Password 72 akshar se chhota rakhein");
 
     const otpError = await useOtp(mobile, data.code);
     if (otpError) return fail(otpError);

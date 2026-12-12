@@ -6,6 +6,8 @@ import { Logo } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
+import { PhoneAuth } from "@/components/PhoneAuth";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -15,12 +17,12 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Email aur password se account banayein ya login karein — booking, payment aur rewards ke liye.",
+          "Mobile number aur Comnexa SMS OTP se account banayein. Mobile ya email aur password se Badre Electrician Service mein login karein.",
       },
       { property: "og:title", content: "Login — Badre Electrician Service" },
       {
         property: "og:description",
-        content: "Email se account banayein ya login karein.",
+        content: "Mobile number se account banayein aur login karein. Customer aur worker ke liye Badre Electrician Service.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -33,6 +35,7 @@ const inputCls =
   "w-full rounded-2xl bg-white/80 px-4 py-3 text-sm ring-1 ring-white/60 outline-none placeholder:text-ink-soft/70 focus:ring-2 focus:ring-lav/40";
 
 function AuthPage() {
+  const [method, setMethod] = useState<"mobile" | "email">("mobile");
   const navigate = useNavigate();
   const { session, loading, isWorker } = useAuth();
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -120,9 +123,15 @@ function AuthPage() {
           {mode === "login" ? "Login karein" : "Naya account banayein"}
         </h1>
         <p className="mt-1 text-xs text-ink-soft">
-          Email aur password se — mobile OTP ki zaroorat nahi
+          Badre Electrician Service
         </p>
       </header>
+
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Login ka tarika">
+        <Button variant={method === "mobile" ? "default" : "outline"} aria-pressed={method === "mobile"} onClick={() => setMethod("mobile")}>Mobile number</Button>
+        <Button variant={method === "email" ? "default" : "outline"} aria-pressed={method === "email"} onClick={() => setMethod("email")}>Email login</Button>
+      </div>
+      {method === "mobile" ? <PhoneAuth /> : <>
 
       <form onSubmit={submit} className="rise space-y-2.5 [animation-delay:60ms]">
         {mode === "signup" && (
@@ -234,6 +243,7 @@ function AuthPage() {
           </div>
         )}
       </div>
+      </>}
     </AppShell>
   );
 }
