@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -37,6 +38,7 @@ export type Database = {
           updated_at: string
           version: string | null
         }
+        ComputedFields: never
         Insert: {
           apk_path?: string | null
           file_size?: number | null
@@ -66,6 +68,7 @@ export type Database = {
           merchant_upi_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commission_percent?: number
           id?: number
@@ -124,6 +127,7 @@ export type Database = {
           worker_id: string
           worker_payout: number
         }
+        ComputedFields: never
         Insert: {
           address: string
           amount: number
@@ -208,6 +212,7 @@ export type Database = {
           upi_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_number?: string | null
           created_at?: string
@@ -243,6 +248,7 @@ export type Database = {
           updated_at: string
           wallet_balance: number
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -271,6 +277,7 @@ export type Database = {
           service_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commission: number
           service_id: string
@@ -295,6 +302,7 @@ export type Database = {
           tint: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commission?: number | null
           created_at?: string
@@ -331,6 +339,7 @@ export type Database = {
           type: string
           worker_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           booking_code?: string | null
@@ -362,6 +371,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -385,6 +395,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -416,6 +427,7 @@ export type Database = {
           user_id: string
           utr: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -451,6 +463,7 @@ export type Database = {
           requested_on: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           account: string
           amount: number
@@ -484,6 +497,7 @@ export type Database = {
           user_id: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           admin_note?: string | null
@@ -536,6 +550,7 @@ export type Database = {
           user_id: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           code?: string
@@ -583,6 +598,7 @@ export type Database = {
           service_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area?: string
           available?: boolean
@@ -800,14 +816,14 @@ export type Database = {
         Returns: boolean
       }
       mark_payout_due_if_ready: { Args: { _code: string }; Returns: undefined }
-      my_worker_balance: { Args: never; Returns: number }
+      my_worker_balance: { Args: Record<PropertyKey, never>; Returns: number }
       pay_booking_from_wallet: { Args: { _code: string }; Returns: undefined }
       rate_own_booking: {
         Args: { _code: string; _rating: number }
         Returns: undefined
       }
       redeem_reward_points: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           created_at: string
