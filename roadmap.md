@@ -15,4 +15,5 @@
 ## Automatic UPI payment
 - [x] Bank SMS reader, one-time reference matching and automatic wallet approval (rules tested).
 - [x] Admin controls: connect reader phone, on/off switch, list of bank payments.
-- [ ] Build and install the new Android app, connect the admin phone and make one real payment — waiting on the user's phone and Windows build.
+- [x] Split Android into customer (no SMS) and admin (SMS reader) apps so Play Protect allows customer installs.
+- [ ] Build both apps, install the admin app over USB, connect the admin phone and make one real payment — waiting on the user's phone and Windows build.

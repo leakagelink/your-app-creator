@@ -62,6 +62,7 @@ export function AdminApkUpload() {
     <section className="rounded-3xl bg-glass/80 p-4 ring-1 ring-white/60">
       <p className="text-sm font-bold">📲 App APK upload</p>
       <p className="mt-1 text-[11px] text-ink-soft">{release?.apk_path ? `Abhi live: ${release.version ?? "APK"} · ${new Date(release.updated_at).toLocaleDateString("en-IN")}` : "Abhi koi APK upload nahi hai"}</p>
+      <p className="mt-1 text-[11px] text-ink-soft">Yahan sirf customer wali APK (app-customer-debug.apk) upload karein — admin wali APK customers ke phone par install nahi hogi.</p>
       <input type="file" accept=".apk,application/vnd.android.package-archive" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="mt-2 w-full text-xs" />
       <input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="Version (jaise 1.0.2)" className="mt-2 w-full rounded-xl bg-ink/5 px-3 py-2.5 text-sm" />
       <button disabled={busy} onClick={() => void upload()} className="mt-2 w-full rounded-xl bg-ink py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? "Upload ho raha hai..." : "APK upload karein"}</button>

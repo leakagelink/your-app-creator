@@ -24,15 +24,6 @@
 
         </activity>
 
-        <receiver
-            android:name=".SmsReceiver"
-            android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter android:priority="999">
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -47,7 +38,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Admin's phone reads bank "money received" SMS to confirm UPI payments. -->
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
-    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- Nearby workers and worker location. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- SMS permission lives only in src/admin/AndroidManifest.xml (owner's phone app). -->
 </manifest>

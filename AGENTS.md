@@ -17,3 +17,4 @@
 - Mobile accounts use a deterministic internal email and user-chosen password after OTP verification; preserve existing email login and never link unverified profile phone numbers to existing accounts.
 - Automatic deposit approval trusts only bank-credit SMS posted by the single admin-registered reader phone; its key is stored hashed, checked in the database, and each bank reference credits a wallet once, to stop forged or replayed payments.
 - Native Android code (SMS receiver, `UpiSms` plugin) lives in `android/app/src/main/java/com/badre/electrician`; the web side reaches it only through `src/lib/upi-reader.ts` so the site still runs in a browser.
+- Android has two flavors: `customer` (no SMS permission, the APK customers download) and `admin` (`.admin` id, SMS permission and receiver in `android/app/src/admin`); keep SMS out of `main` because Play Protect blocks sideloaded apps that request it.

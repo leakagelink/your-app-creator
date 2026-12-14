@@ -16,6 +16,18 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // customer = app for everyone (no SMS permission, so phones allow the install).
+    // admin = same app plus the bank-SMS payment reader, only for the owner's phone.
+    flavorDimensions "app"
+    productFlavors {
+        customer {
+            dimension "app"
+        }
+        admin {
+            dimension "app"
+            applicationIdSuffix ".admin"
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false

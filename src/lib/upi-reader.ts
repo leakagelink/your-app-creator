@@ -26,10 +26,10 @@ export async function readerPhoneStatus(): Promise<ReaderStatus | null> {
 /** Asks for SMS permission and stores a fresh key on this phone. Returns the key's hash to register. */
 export async function enableReaderPhone(): Promise<{ hash: string } | { error: string }> {
   const p = await plugin();
-  if (!p) return { error: "Yeh button naye Android app ke andar se dabayein" };
+  if (!p) return { error: "Yeh button sirf \"Badre Admin\" app ke andar kaam karta hai — customer wali app ya website mein nahi" };
   const token = newReaderToken();
   const status = await p.enable({ token, endpoint: `${window.location.origin}/api/public/upi-sms` });
-  if (!status.granted) { await p.disable(); return { error: "SMS permission nahi mili — permission dein" }; }
+  if (!status.granted) { await p.disable(); return { error: "SMS permission nahi mili. Phone ki Settings → Apps → Badre Admin → upar ⋮ → \"Allow restricted settings\" dabayein, phir Permissions → SMS → Allow karke dobara try karein" }; }
   return { hash: await sha256Hex(token) };
 }
 
