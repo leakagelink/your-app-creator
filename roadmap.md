@@ -11,3 +11,8 @@
 - [x] Add mobile signup, mobile/password login and OTP password recovery while preserving email login.
 - [x] Test server protections and browser login forms.
 - [ ] Verify actual SMS delivery and completed signup — waiting for the user's test mobile number and received OTP.
+
+## Automatic UPI payment
+- [x] Bank SMS reader, one-time reference matching and automatic wallet approval (rules tested).
+- [x] Admin controls: connect reader phone, on/off switch, list of bank payments.
+- [ ] Build and install the new Android app, connect the admin phone and make one real payment — waiting on the user's phone and Windows build.
