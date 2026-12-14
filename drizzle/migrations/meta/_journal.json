@@ -141,6 +141,20 @@
       "when": 1797059469520,
       "tag": "0019_phone_otp_authentication",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797238408841,
+      "tag": "0020_restrict_settings_and_published_file_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797238503768,
+      "tag": "0021_serve_selected_files_only_through_verified_downloads",
+      "breakpoints": true
     }
   ]
 }

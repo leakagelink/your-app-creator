@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { getPublishedApkLink } from "@/lib/selected-files.functions";
 
 type Release = { apk_path: string | null; version: string | null; file_size: number | null; updated_at: string };
 
@@ -14,17 +16,23 @@ function useRelease() {
   return { release, reload: load };
 }
 
-async function download(path: string) {
-  const { data, error } = await supabase.storage.from("app-apk").createSignedUrl(path, 600, { download: "BadreElectrician.apk" });
-  if (error || !data) { toast.error("Download link nahi bana, dobara try karein"); return; }
-  window.location.href = data.signedUrl;
+function useApkDownload() {
+  const getLink = useServerFn(getPublishedApkLink);
+  return async () => {
+    try {
+      const { url } = await getLink();
+      if (!url) { toast.error("Download link nahi bana, dobara try karein"); return; }
+      window.location.href = url;
+    } catch { toast.error("Download link nahi bana, dobara try karein"); }
+  };
 }
 
 export function ApkDownloadBanner() {
   const { release } = useRelease();
+  const download = useApkDownload();
   if (!release?.apk_path) return null;
   return (
-    <button onClick={() => void download(release.apk_path!)} className="rise flex w-full items-center justify-between rounded-3xl bg-volt px-4 py-3 text-left text-white shadow-md active:scale-[0.98]">
+    <button onClick={() => void download()} className="rise flex w-full items-center justify-between rounded-3xl bg-volt px-4 py-3 text-left text-white shadow-md active:scale-[0.98]">
       <div><p className="text-sm font-bold">📲 Android App download karein</p><p className="text-[11px] text-white/80">{release.version ? `Version ${release.version}` : "Latest APK"}{release.file_size ? ` · ${(release.file_size / 1048576).toFixed(1)} MB` : ""}</p></div>
       <span className="text-lg">⬇</span>
     </button>
@@ -33,6 +41,7 @@ export function ApkDownloadBanner() {
 
 export function AdminApkUpload() {
   const { release, reload } = useRelease();
+  const download = useApkDownload();
   const [file, setFile] = useState<File | null>(null);
   const [version, setVersion] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,7 +65,7 @@ export function AdminApkUpload() {
       <input type="file" accept=".apk,application/vnd.android.package-archive" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="mt-2 w-full text-xs" />
       <input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="Version (jaise 1.0.2)" className="mt-2 w-full rounded-xl bg-ink/5 px-3 py-2.5 text-sm" />
       <button disabled={busy} onClick={() => void upload()} className="mt-2 w-full rounded-xl bg-ink py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? "Upload ho raha hai..." : "APK upload karein"}</button>
-      {release?.apk_path ? <button onClick={() => void download(release.apk_path!)} className="mt-2 w-full text-xs font-bold text-volt">Current APK download karke check karein</button> : null}
+      {release?.apk_path ? <button onClick={() => void download()} className="mt-2 w-full text-xs font-bold text-volt">Current APK download karke check karein</button> : null}
     </section>
   );
 }

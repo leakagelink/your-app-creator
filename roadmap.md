@@ -1,4 +1,6 @@
 # Tasks
+- [x] Restrict public payment settings and APK/merchant QR reads for the three selected security findings.
+- [x] Verify selected access rules, seven tests, home APK download and signed-out QR rejection; update selected scan statuses.
 - [x] Add secure admin bank, UPI and QR settings.
 - [x] Show saved payment details in customer deposits.
 - [x] Verify admin save/reload, empty customer state, destination rules and RPC permissions.

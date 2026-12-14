@@ -6,6 +6,8 @@ import { useAuth } from "@/lib/auth";
 import { emptyMerchantDetails, type MerchantPaymentDetails } from "@/lib/merchant-payments";
 import { Button } from "@/components/ui/button";
 import { SectionTitle } from "@/components/AppShell";
+import { useServerFn } from "@tanstack/react-start";
+import { getSavedMerchantQrLink } from "@/lib/selected-files.functions";
 
 export function useMerchantUpi() {
   const [upi, setUpi] = useState<MerchantPaymentDetails>(emptyMerchantDetails);
@@ -21,17 +23,18 @@ export function useMerchantUpi() {
 }
 
 export function MerchantQr({ path }: { path: string }) {
+  const getLink = useServerFn(getSavedMerchantQrLink);
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let current = true;
     setUrl(""); setFailed(false);
-    void supabase.storage.from("merchant-qr").createSignedUrl(path, 600).then(({ data, error }) => {
+    void getLink({ data: { path } }).then(({ url: signedUrl }) => {
       if (!current) return;
-      if (error || !data) setFailed(true); else setUrl(data.signedUrl);
-    });
+      if (!signedUrl) setFailed(true); else setUrl(signedUrl);
+    }).catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, [path]);
+  }, [path, getLink]);
   if (!url) return <p className="text-center text-xs text-ink-soft">{failed ? "QR load nahi hua" : "QR load ho raha hai…"}</p>;
   return <img src={url} alt="Merchant payment QR" onError={() => setFailed(true)} className="mx-auto max-h-72 w-full max-w-72 rounded-lg object-contain" />;
 }
