@@ -18,7 +18,7 @@ type Deposit = { code: string; user_id: string; amount: number; utr: string | nu
 type Method = { id: string; method_type: string; holder_name: string; account_number: string | null; ifsc: string | null; upi_id: string | null; qr_path: string | null };
 type WWithdrawal = { code: string; worker_id: string; amount: number; method_type: string; destination: string; qr_path: string | null; status: string; payout_ref: string | null; created_at: string };
 
-export const depositLabels: Record<string, string> = { awaiting_payment: "Payment baaki", pending: "Admin review mein", approved: "Approved ✓", rejected: "Rejected", expired: "Samay khatam" };
+export const depositLabels: Record<string, string> = { awaiting_payment: "Payment baaki", pending: "Confirm ho raha hai", approved: "Approved ✓", rejected: "Rejected", expired: "Samay khatam" };
 export const wwLabels: Record<string, string> = { pending: "Pending", processing: "Processing", paid: "Paid ✓", rejected: "Rejected" };
 const err = (e: { message: string } | null) => e?.message ?? "Kuch galat hua";
 
@@ -65,12 +65,24 @@ export function CustomerWallet() {
     const { error } = await supabase.rpc("submit_deposit_utr", { _code: active.code, _utr: utr.trim() });
     setBusy(false);
     if (error) { toast.error(err(error)); return; }
-    toast.success("Request admin ko bhej di gayi"); setActive(null); setAmount(""); void load();
+    setActive(null); setAmount(""); void load(); void refreshProfile();
+    const { data: done } = await supabase.from("wallet_deposits").select("status").eq("code", active.code).maybeSingle();
+    toast.success(done?.status === "approved" ? "Payment mil gaya — wallet mein jud gaya ✓" : "Request bhej di — bank se confirm hote hi wallet mein judega");
   };
+  // Bank SMS se payment apne aap confirm hota hai — khuli request ka status dekhte rahein.
+  const activeCode = active?.code;
+  useEffect(() => {
+    if (!activeCode) return;
+    const t = setInterval(async () => {
+      const { data } = await supabase.from("wallet_deposits").select("status").eq("code", activeCode).maybeSingle();
+      if (data?.status === "approved") { toast.success("Payment mil gaya — wallet mein jud gaya ✓"); setActive(null); setAmount(""); void load(); void refreshProfile(); }
+    }, 4000);
+    return () => clearInterval(t);
+  }, [activeCode, load]); // eslint-disable-line react-hooks/exhaustive-deps
   const upiLink = active ? `upi://pay?pa=${encodeURIComponent(upi.id)}&pn=${encodeURIComponent(upi.name)}&am=${active.amount}&cu=INR&tn=${encodeURIComponent(active.code)}` : "";
 
   return <>
-    <section className="rounded-3xl bg-ink p-5 text-white"><p className="text-[11px] text-white/60">Wallet balance</p><p className="font-mono text-3xl font-bold">{inr(balance)}</p><p className="text-[11px] text-white/60">Admin approve karne ke baad hi paisa judta hai</p></section>
+    <section className="rounded-3xl bg-ink p-5 text-white"><p className="text-[11px] text-white/60">Wallet balance</p><p className="font-mono text-3xl font-bold">{inr(balance)}</p><p className="text-[11px] text-white/60">Payment bank se confirm hote hi paisa jud jata hai</p></section>
     {!active ? <section className={card}><SectionTitle>Paise jodein (Bank / UPI / QR)</SectionTitle>
       {!hasMerchantPayment(upi) ? <p className="text-xs text-ink-soft">Admin ne abhi payment details set nahi ki hain. Thodi der baad try karein.</p> : <>
         <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Amount (₹10 – ₹1,00,000)" className={input} />
@@ -83,6 +95,7 @@ export function CustomerWallet() {
       {(upi.id || upi.qrPath) ? <p className="text-center text-xs font-bold text-ink">{upi.name}</p> : null}
       {upi.id ? <><p className="break-all text-center font-mono text-xs font-bold text-ink">{upi.id}</p><Button asChild className="w-full"><a href={upiLink}>UPI app se pay karein</a></Button></> : null}
       {upi.account ? <dl className="space-y-1 border-y border-ink/10 py-3 text-xs"><div><dt className="text-ink-soft">Bank</dt><dd className="break-words font-bold">{upi.bankName}</dd></div><div><dt className="text-ink-soft">Account holder</dt><dd className="break-words font-bold">{upi.holder}</dd></div><div><dt className="text-ink-soft">Account number</dt><dd className="break-all font-mono font-bold">{upi.account}</dd></div><div><dt className="text-ink-soft">IFSC</dt><dd className="font-mono font-bold">{upi.ifsc}</dd></div></dl> : null}
+      <p className="rounded-2xl bg-volt/10 p-3 text-center text-xs font-bold text-ink">Payment karte hi yeh apne aap confirm ho jayega — is screen par rukein. 1–2 minute mein na ho to neeche transaction ID daalein.</p>
       <input value={utr} onChange={(e) => setUtr(e.target.value.replace(/[^A-Za-z0-9]/g, ""))} placeholder="Transaction ID / UTR (12 digit)" className={input} />
       <button disabled={busy || utr.length < 8} onClick={() => void submit()} className={btn}>Transaction ID submit karein</button>
       <button onClick={() => setActive(null)} className="w-full text-xs font-bold text-ink-soft">Cancel</button>

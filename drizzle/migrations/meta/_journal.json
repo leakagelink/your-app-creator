@@ -155,6 +155,13 @@
       "when": 1797238503768,
       "tag": "0021_serve_selected_files_only_through_verified_downloads",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797239609342,
+      "tag": "0022_auto_upi_payments",
+      "breakpoints": true
     }
   ]
 }

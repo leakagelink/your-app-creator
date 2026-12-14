@@ -57,6 +57,7 @@ export type Database = {
       }
       app_settings: {
         Row: {
+          auto_upi_enabled: boolean
           commission_percent: number
           id: number
           merchant_account_holder: string
@@ -70,6 +71,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_upi_enabled?: boolean
           commission_percent?: number
           id?: number
           merchant_account_holder?: string
@@ -82,6 +84,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          auto_upi_enabled?: boolean
           commission_percent?: number
           id?: number
           merchant_account_holder?: string
@@ -398,6 +401,77 @@ export type Database = {
         }
         Relationships: []
       }
+      upi_credits: {
+        Row: {
+          amount_paise: number
+          body: string
+          created_at: string
+          deposit_code: string | null
+          device_id: string | null
+          id: string
+          matched_at: string | null
+          sender: string
+          status: string
+          utr: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          body: string
+          created_at?: string
+          deposit_code?: string | null
+          device_id?: string | null
+          id?: string
+          matched_at?: string | null
+          sender: string
+          status?: string
+          utr?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          body?: string
+          created_at?: string
+          deposit_code?: string | null
+          device_id?: string | null
+          id?: string
+          matched_at?: string | null
+          sender?: string
+          status?: string
+          utr?: string | null
+        }
+        Relationships: []
+      }
+      upi_reader_devices: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          label: string
+          last_seen_at: string | null
+          revoked_at: string | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          label?: string
+          last_seen_at?: string | null
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          label?: string
+          last_seen_at?: string | null
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -452,6 +526,7 @@ export type Database = {
         Row: {
           admin_note: string | null
           amount: number
+          auto_approved: boolean
           code: string
           created_at: string
           expires_at: string
@@ -465,6 +540,7 @@ export type Database = {
         Insert: {
           admin_note?: string | null
           amount: number
+          auto_approved?: boolean
           code?: string
           created_at?: string
           expires_at?: string
@@ -477,6 +553,7 @@ export type Database = {
         Update: {
           admin_note?: string | null
           amount?: number
+          auto_approved?: boolean
           code?: string
           created_at?: string
           expires_at?: string
@@ -729,6 +806,10 @@ export type Database = {
         Args: { _code: string; _ref: string }
         Returns: undefined
       }
+      admin_register_upi_reader: {
+        Args: { _label: string; _token_hash: string }
+        Returns: undefined
+      }
       admin_request_withdrawal: {
         Args: { _account: string; _amount: number }
         Returns: {
@@ -750,6 +831,11 @@ export type Database = {
         Args: { _approve: boolean; _code: string; _note: string }
         Returns: undefined
       }
+      admin_revoke_upi_reader: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      admin_set_auto_upi: { Args: { _enabled: boolean }; Returns: undefined }
       admin_set_commission_percent: {
         Args: { _percent: number }
         Returns: undefined
@@ -789,6 +875,10 @@ export type Database = {
           _service_id: string
           _status: string
         }
+        Returns: undefined
+      }
+      approve_deposit_from_credit: {
+        Args: { _code: string; _credit: string; _utr: string }
         Returns: undefined
       }
       calc_commission: { Args: { _amount: number }; Returns: number }
@@ -858,6 +948,16 @@ export type Database = {
         Args: { _code: string; _rating: number }
         Returns: undefined
       }
+      record_upi_credit: {
+        Args: {
+          _amount_paise: number
+          _body: string
+          _sender: string
+          _token_hash: string
+          _utr: string
+        }
+        Returns: string
+      }
       redeem_reward_points: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -908,6 +1008,7 @@ export type Database = {
         Returns: {
           admin_note: string | null
           amount: number
+          auto_approved: boolean
           code: string
           created_at: string
           expires_at: string

@@ -27,6 +27,7 @@ import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as WorkerPanelRouteImport } from './routes/worker-panel'
 import { Route as ServiceServiceIdRouteImport } from './routes/service.$serviceId'
 import { Route as WorkerWorkerIdRouteImport } from './routes/worker.$workerId'
+import { Route as ApiPublicUpiSmsRouteImport } from './routes/api/public/upi-sms'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -118,6 +119,11 @@ const WorkerWorkerIdRoute = WorkerWorkerIdRouteImport.update({
   path: '/worker/$workerId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicUpiSmsRoute = ApiPublicUpiSmsRouteImport.update({
+  id: '/api/public/upi-sms',
+  path: '/api/public/upi-sms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/worker-panel': typeof WorkerPanelRoute
   '/service/$serviceId': typeof ServiceServiceIdRoute
   '/worker/$workerId': typeof WorkerWorkerIdRoute
+  '/api/public/upi-sms': typeof ApiPublicUpiSmsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/worker-panel': typeof WorkerPanelRoute
   '/service/$serviceId': typeof ServiceServiceIdRoute
   '/worker/$workerId': typeof WorkerWorkerIdRoute
+  '/api/public/upi-sms': typeof ApiPublicUpiSmsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/worker-panel': typeof WorkerPanelRoute
   '/service/$serviceId': typeof ServiceServiceIdRoute
   '/worker/$workerId': typeof WorkerWorkerIdRoute
+  '/api/public/upi-sms': typeof ApiPublicUpiSmsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/worker-panel'
     | '/service/$serviceId'
     | '/worker/$workerId'
+    | '/api/public/upi-sms'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/worker-panel'
     | '/service/$serviceId'
     | '/worker/$workerId'
+    | '/api/public/upi-sms'
   id:
     | '__root__'
     | '/'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/worker-panel'
     | '/service/$serviceId'
     | '/worker/$workerId'
+    | '/api/public/upi-sms'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   WorkerPanelRoute: typeof WorkerPanelRoute
   ServiceServiceIdRoute: typeof ServiceServiceIdRoute
   WorkerWorkerIdRoute: typeof WorkerWorkerIdRoute
+  ApiPublicUpiSmsRoute: typeof ApiPublicUpiSmsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkerWorkerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/upi-sms': {
+      id: '/api/public/upi-sms'
+      path: '/api/public/upi-sms'
+      fullPath: '/api/public/upi-sms'
+      preLoaderRoute: typeof ApiPublicUpiSmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -414,6 +434,7 @@ const rootRouteChildren: RootRouteChildren = {
   WorkerPanelRoute: WorkerPanelRoute,
   ServiceServiceIdRoute: ServiceServiceIdRoute,
   WorkerWorkerIdRoute: WorkerWorkerIdRoute,
+  ApiPublicUpiSmsRoute: ApiPublicUpiSmsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
